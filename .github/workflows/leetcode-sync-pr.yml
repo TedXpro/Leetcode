@@ -1,7 +1,7 @@
 name: LeetCode PR Sync & Review
 
 on:
-  workflow_dispatch: # Manual trigger
+  workflow_dispatch: # Runs only when started by hand, because the LeetCode login expires
     inputs:
       sync_from:
         description: 'Sync from this date (YYYY-MM-DD). Leave empty to continue from the last sync.'
@@ -12,8 +12,6 @@ on:
         required: false
         default: 25
         type: number
-  schedule:
-    - cron: '0 0 * * *' # Every midnight UTC
 
 concurrency:
   group: leetcode-sync
