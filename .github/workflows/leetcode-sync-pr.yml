@@ -42,6 +42,7 @@ jobs:
         run: pip install requests
 
       - name: Save Submissions, Then Run Optional AI Reviews
+        id: sync
         env:
           LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
           LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
@@ -74,7 +75,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "feat(sync): ingest accepted leetcode solutions & update portfolio metrics"
-          title: "LeetCode Sync & Algorithmic Complexity Review"
+          title: ${{ steps.sync.outputs.title }}
           body-path: PR_BODY.md
           base: main
           branch: sync/leetcode-solutions
