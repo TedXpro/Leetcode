@@ -1,0 +1,19 @@
+{
+  "last_synced": 1788220800,
+  "pending_reviews": [
+    {
+      "folder": "0217-contains-duplicate",
+      "file": "0217-contains-duplicate.py",
+      "lang": "python3",
+      "title": "Contains Duplicate",
+      "difficulty": "Easy"
+    },
+    {
+      "folder": "1793-maximum-score-of-a-good-subarray",
+      "file": "1793-maximum-score-of-a-good-subarray.py",
+      "lang": "python3",
+      "title": "Maximum Score Of A Good Subarray",
+      "difficulty": "Hard"
+    }
+  ]
+}

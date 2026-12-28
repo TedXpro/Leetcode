@@ -2,8 +2,22 @@ name: LeetCode PR Sync & Review
 
 on:
   workflow_dispatch: # Manual trigger
+    inputs:
+      sync_from:
+        description: 'Sync from this date (YYYY-MM-DD). Leave empty to continue from the last sync.'
+        required: false
+        type: string
+      max_reviews:
+        description: 'Most AI reviews in this run'
+        required: false
+        default: 25
+        type: number
   schedule:
     - cron: '0 0 * * *' # Every midnight UTC
+
+concurrency:
+  group: leetcode-sync
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -12,6 +26,7 @@ permissions:
 jobs:
   sync-and-pr:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -26,11 +41,13 @@ jobs:
       - name: Install Dependencies
         run: pip install requests
 
-      - name: Fetch Submissions and Run AI Analysis
+      - name: Save Submissions, Then Run Optional AI Reviews
         env:
           LEETCODE_SESSION: ${{ secrets.LEETCODE_SESSION }}
           LEETCODE_CSRF_TOKEN: ${{ secrets.LEETCODE_CSRF_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SYNC_FROM: ${{ inputs.sync_from }}
+          MAX_REVIEWS: ${{ inputs.max_reviews }}
         run: python .github/scripts/sync_leetcode.py
 
       - name: Update Portfolio README & Metrics
@@ -57,7 +74,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "feat(sync): ingest accepted leetcode solutions & update portfolio metrics"
-          title: "LeetCode Daily Ingestion & Algorithmic Complexity Review"
+          title: "LeetCode Sync & Algorithmic Complexity Review"
           body-path: PR_BODY.md
           base: main
           branch: sync/leetcode-solutions

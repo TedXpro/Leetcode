@@ -4,6 +4,7 @@ import json
 import time
 import requests
 import sys
+from datetime import datetime, timezone
 from typing import List, Dict, Tuple, Optional
 
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
@@ -18,6 +19,18 @@ LEETCODE_CSRF_TOKEN = os.environ.get("LEETCODE_CSRF_TOKEN")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 SOLUTIONS_DIR = "solutions"
 PR_BODY_FILE = "PR_BODY.md"
+MAX_PR_BODY_CHARS = 60000  # GitHub rejects pull request bodies above 65,536
+
+# Remembers how far the last sync got, and which solutions still need an AI review
+STATE_FILE = ".github/sync_state.json"
+PAGE_SIZE = 20
+MAX_PAGES = 1000
+REQUEST_PAUSE = 1.0
+
+# Reviews are optional: they run after everything is saved, and stop at these limits
+MAX_REVIEWS = int(os.environ.get("MAX_REVIEWS") or 25)
+REVIEW_TIME_LIMIT = 10 * 60
+REVIEW_TIMEOUT = 20
 
 LEETCODE_GRAPHQL_URL = "https://leetcode.com/graphql"
 HEADERS = {
@@ -47,12 +60,48 @@ MODEL_CAROUSEL = [
     "gemini-3-flash-preview"
 ]
 
-def query_leetcode(query: str, variables: dict) -> dict:
-    res = requests.post(LEETCODE_GRAPHQL_URL, json={"query": query, "variables": variables}, headers=HEADERS, timeout=20)
-    res.raise_for_status()
-    return res.json()
+class SyncError(Exception):
+    """A problem that stops the sync, with a message the user can act on."""
 
-def get_recent_accepted_submissions(limit: int = 20) -> list:
+LOGIN_HELP = (
+    "LeetCode didn't accept the login. Your session has probably expired: log in to leetcode.com, "
+    "copy the LEETCODE_SESSION and csrftoken cookies, and update the LEETCODE_SESSION and "
+    "LEETCODE_CSRF_TOKEN secrets in this repository (Settings > Secrets and variables > Actions)."
+)
+
+def query_leetcode(query: str, variables: dict, attempts: int = 5) -> dict:
+    """Sends one query and returns its data. Waits and retries when LeetCode is busy or limits us."""
+    problem = ""
+    for attempt in range(attempts):
+        if attempt:
+            wait = 5 * 2 ** (attempt - 1)
+            print(f"LeetCode: {problem}. Retrying in {wait}s...", file=sys.stderr)
+            time.sleep(wait)
+        try:
+            res = requests.post(
+                LEETCODE_GRAPHQL_URL, json={"query": query, "variables": variables}, headers=HEADERS, timeout=20
+            )
+            if res.status_code == 401:
+                raise SyncError(LOGIN_HELP)
+            if res.status_code == 200:
+                body = res.json()
+                if not body.get("errors"):
+                    return body.get("data") or {}
+                problem = str(body["errors"][0].get("message", "unknown error"))[:200]
+            else:
+                problem = f"HTTP {res.status_code}"
+        except (requests.exceptions.RequestException, ValueError) as err:
+            problem = type(err).__name__
+    hint = f" {LOGIN_HELP}" if problem == "HTTP 403" else ""
+    raise SyncError(f"LeetCode request failed after {attempts} attempts ({problem}).{hint}")
+
+def check_login():
+    data = query_leetcode("query globalData { userStatus { isSignedIn } }", {})
+    if not (data.get("userStatus") or {}).get("isSignedIn"):
+        raise SyncError(LOGIN_HELP)
+
+def get_accepted_submissions_since(since: int) -> list:
+    """Goes back page by page, newest first, until it reaches submissions older than `since`."""
     query = """
     query submissionList($offset: Int!, $limit: Int!) {
       submissionList(offset: $offset, limit: $limit) {
@@ -66,9 +115,27 @@ def get_recent_accepted_submissions(limit: int = 20) -> list:
       }
     }
     """
-    data = query_leetcode(query, {"offset": 0, "limit": limit})
-    submissions = data.get("data", {}).get("submissionList", {}).get("submissions", [])
-    return [s for s in submissions if s.get("statusDisplay") == "Accepted"]
+    accepted, seen_ids = [], set()
+    for page in range(MAX_PAGES):
+        data = query_leetcode(query, {"offset": page * PAGE_SIZE, "limit": PAGE_SIZE})
+        submissions = (data.get("submissionList") or {}).get("submissions")
+        if submissions is None:
+            raise SyncError(f"LeetCode returned no submission list for page {page + 1}.")
+
+        # A submission made during the sync moves the pages, so the same one can appear twice
+        new = [s for s in submissions if s["id"] not in seen_ids]
+        if not new:
+            return accepted
+        seen_ids.update(s["id"] for s in new)
+        accepted.extend(
+            s for s in new if s.get("statusDisplay") == "Accepted" and int(s["timestamp"]) >= since
+        )
+        oldest = min(int(s["timestamp"]) for s in new)
+        print(f"Page {page + 1}: back to {format_date(oldest)}, {len(accepted)} accepted so far.")
+        if oldest < since:
+            return accepted
+        time.sleep(REQUEST_PAUSE)
+    raise SyncError(f"Stopped after {MAX_PAGES} pages without reaching the last sync.")
 
 def get_submission_code(submission_id: str) -> dict:
     query = """
@@ -87,7 +154,32 @@ def get_submission_code(submission_id: str) -> dict:
     }
     """
     data = query_leetcode(query, {"submissionId": int(submission_id)})
-    return data.get("data", {}).get("submissionDetails", {})
+    return data.get("submissionDetails") or {}
+
+def format_date(timestamp: int) -> str:
+    return datetime.fromtimestamp(timestamp, timezone.utc).strftime("%Y-%m-%d")
+
+def load_state() -> dict:
+    state = {}
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, "r", encoding="utf-8") as f:
+            state = json.load(f)
+    return {"last_synced": state.get("last_synced", 0), "pending_reviews": state.get("pending_reviews", [])}
+
+def save_state(state: dict):
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2)
+        f.write("\n")
+
+def get_start(state: dict) -> int:
+    """The SYNC_FROM date if one was given, otherwise the last sync."""
+    sync_from = (os.environ.get("SYNC_FROM") or "").strip()
+    if not sync_from:
+        return state["last_synced"]
+    try:
+        return int(datetime.strptime(sync_from, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+    except ValueError:
+        raise SyncError(f"'{sync_from}' isn't a valid date. Write it like 2026-09-01.")
 
 def generate_ai_analysis(problem_title: str, difficulty: str, lang: str, code: str) -> Tuple[str, str]:
     """
@@ -98,7 +190,7 @@ def generate_ai_analysis(problem_title: str, difficulty: str, lang: str, code: s
     global MODEL_CAROUSEL
 
     if not GEMINI_API_KEY:
-        return "AI Analysis skipped: `GEMINI_API_KEY` not configured.", "None"
+        return "", "Unavailable"
 
     headers = {
         "Content-Type": "application/json",
@@ -134,8 +226,7 @@ def generate_ai_analysis(problem_title: str, difficulty: str, lang: str, code: s
     for model in candidate_models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         try:
-            # Fast 7s timeout per model
-            res = requests.post(url, json=payload, headers=headers, timeout=7)
+            res = requests.post(url, json=payload, headers=headers, timeout=REVIEW_TIMEOUT)
             
             if res.status_code == 200:
                 data = res.json()
@@ -169,18 +260,14 @@ def generate_ai_analysis(problem_title: str, difficulty: str, lang: str, code: s
             if model in MODEL_CAROUSEL:
                 MODEL_CAROUSEL.remove(model)
                 MODEL_CAROUSEL.append(model)
-            print(f"[{model}] timeout (>7s). Demoting and trying next...", file=sys.stderr)
+            print(f"[{model}] timeout (>{REVIEW_TIMEOUT}s). Demoting and trying next...", file=sys.stderr)
         except Exception as err:
             if model in MODEL_CAROUSEL:
                 MODEL_CAROUSEL.remove(model)
                 MODEL_CAROUSEL.append(model)
             print(f"[{model}] {type(err).__name__}. Demoting and trying next...", file=sys.stderr)
 
-    fallback_msg = (
-        "*Algorithmic analysis temporarily unavailable due to upstream API service demand. "
-        "Will be refreshed on subsequent sync cycles.*"
-    )
-    return fallback_msg, "Unavailable"
+    return "", "Unavailable"
 
 def update_analysis_file(analysis_path: str, lang: str, new_analysis: str, model_used: str = ""):
     """
@@ -232,16 +319,25 @@ def extract_metric(analysis_text: str, key: str) -> str:
         return first_line[:80].strip()
     return "-"
 
-def write_pr_body(synced_items: List[dict], output_path: str = PR_BODY_FILE):
+def write_pr_body(synced_items: List[dict], reviewed_later: List[str] = (), pending: int = 0, failed: List[str] = (), output_path: str = PR_BODY_FILE):
     """Generates an informative, structured Pull Request body."""
+    notes = []
+    if failed:
+        notes.append(f"⚠️ Couldn't download {len(failed)}, the next sync tries again: {', '.join(failed[:20])}\n")
+    if reviewed_later:
+        notes.append(f"🧠 Added AI reviews for {len(reviewed_later)} earlier solution(s): {', '.join(reviewed_later)}\n")
+    if pending:
+        notes.append(f"⏳ {pending} solution(s) are saved and still waiting for an AI review.\n")
+
     if not synced_items:
         with open(output_path, "w", encoding="utf-8") as f:
-            f.write("No new accepted submissions were detected in this sync cycle.\n")
+            f.write("\n".join(["No new accepted submissions were detected in this sync cycle.\n"] + notes))
         return
 
     content = [
-        "## 🚀 LeetCode Daily Sync & Algorithmic Complexity Review\n",
-        f"Pulled **{len(synced_items)}** newly accepted solution(s) from LeetCode with automated algorithmic complexity breakdown.\n",
+        "## 🚀 LeetCode Sync & Algorithmic Complexity Review\n",
+        f"Pulled **{len(synced_items)}** newly accepted solution(s) from LeetCode.\n",
+        *notes,
         "### 📊 Synced Submissions Summary\n",
         "| Problem | Difficulty | Language | Invariant / Pattern | Time Complexity | Space Complexity | AI Reviewer |",
         "| :--- | :---: | :---: | :--- | :--- | :--- | :--- |"
@@ -253,7 +349,7 @@ def write_pr_body(synced_items: List[dict], output_path: str = PR_BODY_FILE):
         time_c = extract_metric(item['analysis'], "Time Complexity")
         space_c = extract_metric(item['analysis'], "Space Complexity")
         pattern_c = extract_metric(item['analysis'], "Algorithmic Invariant")
-        model_badge = f"`{item['model']}`" if item['model'] != "Unavailable" else "*Offline*"
+        model_badge = f"`{item['model']}`" if item['model'] != "Unavailable" else "*Pending*"
         
         content.append(
             f"| {item['id']} - {title_link} | {diff_badge} | `{item['lang']}` | {pattern_c} | {time_c} | {space_c} | {model_badge} |"
@@ -261,119 +357,190 @@ def write_pr_body(synced_items: List[dict], output_path: str = PR_BODY_FILE):
 
     content.append("\n### 🔍 Detailed Algorithmic & Complexity Breakdown\n")
 
+    size = sum(len(line) + 1 for line in content)
     for item in synced_items:
-        repo_path = f"{SOLUTIONS_DIR}/{item['folder']}" if SOLUTIONS_DIR != "." else item['folder']
-        content.append(
+        if not item["analysis"]:
+            continue
+        repo_path = f"{SOLUTIONS_DIR}/{item['folder']}"
+        detail = (
             f"<details>\n"
             f"<summary><b>{item['id']} - {item['title']} ({item['lang']})</b> [Reviewer: <code>{item['model']}</code>]</summary>\n\n"
             f"{item['analysis']}\n\n"
-            f"- **Repository Path:** [`{repo_path}`](./{repo_path}/)\n"
             f"- **Problem Statement:** [`README.md`](./{repo_path}/README.md)\n"
             f"- **Detailed Analysis:** [`ANALYSIS.md`](./{repo_path}/ANALYSIS.md)\n"
             f"</details>\n"
         )
+        if size + len(detail) > MAX_PR_BODY_CHARS:
+            content.append("*The other reviews are in each solution's `ANALYSIS.md`.*\n")
+            break
+        content.append(detail)
+        size += len(detail) + 1
 
     content.append(
         "---\n"
         "*Automated synchronization powered by GitHub Actions and Google Gemini Carousel.*"
     )
 
+    body = "\n".join(content) + "\n"
+    if len(body) > MAX_PR_BODY_CHARS:
+        body = body[:MAX_PR_BODY_CHARS].rsplit("\n", 1)[0] + "\n\n*Shortened. See the changed files for the full list.*\n"
     with open(output_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(content) + "\n")
+        f.write(body)
 
-def main():
-    accepted = get_recent_accepted_submissions(limit=20)
-    
-    # Process only the newest submission per problem and language
-    unique_accepted = []
-    seen = set()
-    for sub in accepted:
-        key = (sub.get("titleSlug"), sub.get("lang"))
-        if key not in seen:
-            seen.add(key)
-            unique_accepted.append(sub)
+def save_solution(sub: dict) -> Optional[dict]:
+    """Saves the code and the question. Returns None if this exact code is already stored."""
+    slug, lang = sub["titleSlug"], sub["lang"]
+    ext = LANG_EXTENSIONS.get(lang, "txt")
 
-    synced_items = []
+    details = get_submission_code(sub["id"])
+    q_info = details.get("question") or {}
+    if not details.get("code") or not q_info.get("questionFrontendId"):
+        raise SyncError("LeetCode returned no code for this submission")
 
-    for sub in unique_accepted:
-        slug = sub["titleSlug"]
-        sub_id = sub["id"]
-        lang = sub["lang"]
-        ext = LANG_EXTENSIONS.get(lang, "txt")
+    frontend_id = q_info["questionFrontendId"].zfill(4)
+    folder_name = f"{frontend_id}-{slug}"
+    target_dir = os.path.join(SOLUTIONS_DIR, folder_name)
+    os.makedirs(target_dir, exist_ok=True)
 
-        details = get_submission_code(sub_id)
-        if not details:
-            continue
-
-        q_info = details.get("question", {})
-        frontend_id = q_info.get("questionFrontendId", "0").zfill(4)
-        folder_name = f"{frontend_id}-{slug}"
-        target_dir = os.path.join(SOLUTIONS_DIR, folder_name)
-        os.makedirs(target_dir, exist_ok=True)
-
-        primary_file = os.path.join(target_dir, f"{folder_name}.{ext}")
-        alt_file = os.path.join(target_dir, f"solution.{ext}")
-        solution_file = alt_file if os.path.exists(alt_file) and not os.path.exists(primary_file) else primary_file
-
-        new_code = details.get("code", "").strip()
-
-        # Check if identical code is already stored
-        if os.path.exists(solution_file):
-            with open(solution_file, "r", encoding="utf-8", errors="ignore") as f:
-                existing_code = f.read().strip()
-            if existing_code == new_code:
-                print(f"Skipping {folder_name} ({lang}): Code unchanged.")
-                continue
-
-        print(f"Processing {folder_name} [{lang}]...")
-
-        # 1. Write or Overwrite Solution Code
-        with open(solution_file, "w", encoding="utf-8") as f:
-            f.write(details.get("code", ""))
-
-        # 2. Write Problem Description (Only if missing)
-        readme_file = os.path.join(target_dir, "README.md")
-        if not os.path.exists(readme_file):
-            tags = ", ".join([t["name"] for t in q_info.get("topicTags", [])])
-            clean_content = re.sub(r'<[^>]+>', '', q_info.get("content", ""))
-            readme_content = (
+    # The question (only if missing)
+    readme_file = os.path.join(target_dir, "README.md")
+    if not os.path.exists(readme_file):
+        tags = ", ".join(t["name"] for t in q_info.get("topicTags") or [])
+        clean_content = re.sub(r'<[^>]+>', '', q_info.get("content") or "")
+        with open(readme_file, "w", encoding="utf-8") as f:
+            f.write(
                 f"# [{q_info.get('title')}] - {q_info.get('difficulty')}\n\n"
                 f"**Tags:** {tags}\n\n"
                 f"[LeetCode Problem Link](https://leetcode.com/problems/{slug}/)\n\n"
                 f"---\n\n{clean_content}\n"
             )
-            with open(readme_file, "w", encoding="utf-8") as f:
-                f.write(readme_content)
 
-        # 3. Generate & Update Language Analysis
-        analysis, model_used = generate_ai_analysis(
-            problem_title=q_info.get("title", slug),
-            difficulty=q_info.get("difficulty", "Unknown"),
-            lang=lang,
-            code=new_code
-        )
-        update_analysis_file(os.path.join(target_dir, "ANALYSIS.md"), lang, analysis, model_used)
+    # The solution
+    primary_file = os.path.join(target_dir, f"{folder_name}.{ext}")
+    alt_file = os.path.join(target_dir, f"solution.{ext}")
+    solution_file = alt_file if os.path.exists(alt_file) and not os.path.exists(primary_file) else primary_file
+    if os.path.exists(solution_file):
+        with open(solution_file, "r", encoding="utf-8", errors="ignore") as f:
+            if f.read().strip() == details["code"].strip():
+                print(f"Skipping {folder_name} ({lang}): Code unchanged.")
+                return None
 
-        synced_items.append({
-            "id": frontend_id,
-            "title": q_info.get("title", slug),
-            "slug": slug,
-            "difficulty": q_info.get("difficulty", "Unknown"),
-            "lang": lang,
-            "folder": folder_name,
-            "model": model_used,
-            "analysis": analysis
-        })
+    with open(solution_file, "w", encoding="utf-8") as f:
+        f.write(details["code"])
+    print(f"Saved {folder_name} [{lang}].")
 
-        time.sleep(1)
+    return {
+        "id": frontend_id,
+        "title": q_info.get("title") or slug,
+        "slug": slug,
+        "difficulty": q_info.get("difficulty") or "Unknown",
+        "lang": lang,
+        "folder": folder_name,
+        "file": os.path.basename(solution_file),
+        "model": "Unavailable",
+        "analysis": "",
+    }
 
-    # Write PR Summary
-    write_pr_body(synced_items)
+def fetch_and_save(state: dict) -> Tuple[List[dict], List[str]]:
+    """Step 1: saves every question and solution since the last sync. No AI here."""
+    since = get_start(state)
+    print(f"Syncing everything accepted since {format_date(since)}.")
+    check_login()
+    accepted = get_accepted_submissions_since(since)
 
-    if synced_items:
-        print(f"Successfully synced and analyzed {len(synced_items)} submission(s).")
-    else:
-        print("No new submission changes detected.")
+    # Newest first, so this keeps only the latest solution per question and language
+    latest = {}
+    for sub in sorted(accepted, key=lambda s: int(s["timestamp"]), reverse=True):
+        latest.setdefault((sub["titleSlug"], LANG_EXTENSIONS.get(sub["lang"], "txt")), sub)
+    print(f"Found {len(latest)} different solution(s).")
+
+    synced_items, failed, failed_times = [], [], []
+    for sub in latest.values():
+        try:
+            item = save_solution(sub)
+            if item:
+                synced_items.append(item)
+        except SyncError as err:
+            print(f"::warning::Couldn't save {sub['titleSlug']}: {err}")
+            failed.append(sub["titleSlug"])
+            failed_times.append(int(sub["timestamp"]))
+        time.sleep(REQUEST_PAUSE)
+
+    if latest and len(failed) == len(latest):
+        raise SyncError("None of the solutions could be downloaded.")
+
+    # Never move past a solution we couldn't save, so the next sync picks it up again
+    newest = max((int(s["timestamp"]) for s in accepted), default=0)
+    state["last_synced"] = max(state["last_synced"], newest)
+    if failed_times:
+        state["last_synced"] = min(state["last_synced"], min(failed_times))
+
+    queued = {(p["folder"], p["file"]): p for p in state["pending_reviews"]}
+    for item in synced_items:
+        queued[(item["folder"], item["file"])] = {
+            k: item[k] for k in ("folder", "file", "lang", "title", "difficulty")
+        }
+    state["pending_reviews"] = list(queued.values())
+    return synced_items, failed
+
+def review_pending(state: dict, synced_items: List[dict]) -> List[str]:
+    """Step 2, optional: AI reviews for saved solutions, newest work first."""
+    this_run = {(i["folder"], i["file"]): i for i in synced_items}
+    queue = sorted(state["pending_reviews"], key=lambda p: (p["folder"], p["file"]) not in this_run)
+    earlier, failures_in_a_row = [], 0
+    started = time.monotonic()
+
+    for entry in queue[:MAX_REVIEWS]:
+        # If every model fails twice in a row, Gemini is down or the quota is used up
+        if failures_in_a_row == 2 or time.monotonic() - started > REVIEW_TIME_LIMIT:
+            print("Stopping the AI reviews here. The rest stay pending.")
+            break
+        folder = os.path.join(SOLUTIONS_DIR, entry["folder"])
+        path = os.path.join(folder, entry["file"])
+        if not os.path.exists(path):
+            state["pending_reviews"].remove(entry)
+            continue
+        with open(path, "r", encoding="utf-8", errors="ignore") as f:
+            code = f.read().strip()
+        analysis, model = generate_ai_analysis(entry["title"], entry["difficulty"], entry["lang"], code)
+        if not analysis:
+            failures_in_a_row += 1
+            continue
+        failures_in_a_row = 0
+        update_analysis_file(os.path.join(folder, "ANALYSIS.md"), entry["lang"], analysis, model)
+        state["pending_reviews"].remove(entry)
+        item = this_run.get((entry["folder"], entry["file"]))
+        if item:
+            item.update(analysis=analysis, model=model)
+        else:
+            earlier.append(entry["folder"])
+        time.sleep(REQUEST_PAUSE)
+    return earlier
+
+def main():
+    try:
+        state = load_state()
+        synced_items, failed = fetch_and_save(state)
+    except SyncError as err:
+        print(f"::error::{err}")
+        with open(PR_BODY_FILE, "w", encoding="utf-8") as f:
+            f.write(f"## ❌ LeetCode sync failed\n\n{err}\n\nNothing is lost: the next sync starts from the same place.\n")
+        sys.exit(1)
+    save_state(state)
+    print(f"Saved {len(synced_items)} new solution(s).")
+
+    # Everything is saved by now, so a problem with the AI must never fail the sync
+    earlier = []
+    if GEMINI_API_KEY:
+        try:
+            earlier = review_pending(state, synced_items)
+        except Exception as err:
+            print(f"::warning::AI reviews stopped: {type(err).__name__}: {err}")
+    save_state(state)
+
+    pending = len(state["pending_reviews"])
+    write_pr_body(synced_items, earlier, pending, failed)
+    print(f"Done. {pending} solution(s) still waiting for an AI review.")
 
 if __name__ == "__main__":
     main()
