@@ -4,9 +4,9 @@
   <p><b>Automated Ingestion, Asymptotic Complexity Review, and Real-Time Statistical Index</b></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Solved-600_Problems-orange?style=for-the-badge&logo=leetcode&logoColor=white" alt="Total Solved" />
-    <img src="https://img.shields.io/badge/Easy-158-00b8a3?style=for-the-badge" alt="Easy" />
-    <img src="https://img.shields.io/badge/Medium-379-ffc01e?style=for-the-badge" alt="Medium" />
+    <img src="https://img.shields.io/badge/Solved-609_Problems-orange?style=for-the-badge&logo=leetcode&logoColor=white" alt="Total Solved" />
+    <img src="https://img.shields.io/badge/Easy-161-00b8a3?style=for-the-badge" alt="Easy" />
+    <img src="https://img.shields.io/badge/Medium-385-ffc01e?style=for-the-badge" alt="Medium" />
     <img src="https://img.shields.io/badge/Hard-63-ff375f?style=for-the-badge" alt="Hard" />
     <img src="https://img.shields.io/badge/Gemini_AI-Powered_Analysis-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini AI" />
   </p>
@@ -25,19 +25,19 @@ This repository maintains a comprehensive catalog of solved LeetCode challenges.
 
 | Difficulty | Solved | Percentage | Visual Ratio |
 | :--- | :---: | :---: | :--- |
-| 🟢 **Easy** | **158** | 26.3% | `███████░░░░░░░░░░░░░░░░░░` |
-| 🟡 **Medium** | **379** | 63.2% | `████████████████░░░░░░░░░` |
-| 🔴 **Hard** | **63** | 10.5% | `███░░░░░░░░░░░░░░░░░░░░░░` |
-| 🏆 **Total** | **600** | **100%** | **600 Accepted Solutions** |
+| 🟢 **Easy** | **161** | 26.4% | `███████░░░░░░░░░░░░░░░░░░` |
+| 🟡 **Medium** | **385** | 63.2% | `████████████████░░░░░░░░░` |
+| 🔴 **Hard** | **63** | 10.3% | `███░░░░░░░░░░░░░░░░░░░░░░` |
+| 🏆 **Total** | **609** | **100%** | **609 Accepted Solutions** |
 
 ### 💻 Languages Distribution
 
 | Language | Solutions Count | Share | Progress Bar |
 | :--- | :---: | :---: | :--- |
-| **C++** | 511 | 94.5% | `███████████████████░` |
-| **Python** | 24 | 4.4% | `█░░░░░░░░░░░░░░░░░░░` |
-| **Java** | 3 | 0.6% | `░░░░░░░░░░░░░░░░░░░░` |
-| **JavaScript** | 3 | 0.6% | `░░░░░░░░░░░░░░░░░░░░` |
+| **C++** | 511 | 92.6% | `███████████████████░` |
+| **Python** | 35 | 6.3% | `█░░░░░░░░░░░░░░░░░░░` |
+| **Java** | 3 | 0.5% | `░░░░░░░░░░░░░░░░░░░░` |
+| **JavaScript** | 3 | 0.5% | `░░░░░░░░░░░░░░░░░░░░` |
 
 ---
 
@@ -74,11 +74,12 @@ flowchart LR
 
 ## 📚 Solutions Catalog
 
-> Total Indexed Problems: **600** | Problems with AI Invariant Analysis: **23**
+> Total Indexed Problems: **609** | Problems with AI Invariant Analysis: **34**
 
 | # | Problem Title | Difficulty | Solutions | AI Complexity Analysis |
 | :---: | :--- | :---: | :---: | :---: |
 | 0002 | [Add Two Numbers](https://leetcode.com/problems/add-two-numbers/) | 🟡 Medium | [`C++`](./solutions/0002-add-two-numbers/0002-add-two-numbers.cpp) | `-` |
+| 0003 | [Longest Substring Without Repeating Characters](https://leetcode.com/problems/longest-substring-without-repeating-characters/) | 🟡 Medium | [`Python`](./solutions/0003-longest-substring-without-repeating-characters/0003-longest-substring-without-repeating-characters.py) | [`🧠 ANALYSIS.md`](./solutions/0003-longest-substring-without-repeating-characters/ANALYSIS.md) |
 | 0004 | [Median of Two Sorted Arrays](https://leetcode.com/problems/median-of-two-sorted-arrays/) | 🔴 Hard | [`Python`](./solutions/0004-median-of-two-sorted-arrays/0004-median-of-two-sorted-arrays.py) | [`🧠 ANALYSIS.md`](./solutions/0004-median-of-two-sorted-arrays/ANALYSIS.md) |
 | 0005 | [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) | 🟡 Medium | [`C++`](./solutions/0005-longest-palindromic-substring/0005-longest-palindromic-substring.cpp) | `-` |
 | 0006 | [Zigzag Conversion](https://leetcode.com/problems/zigzag-conversion/) | 🟡 Medium | [`C++`](./solutions/0006-zigzag-conversion/0006-zigzag-conversion.cpp) | `-` |
@@ -106,7 +107,7 @@ flowchart LR
 | 0049 | [Group Anagrams](https://leetcode.com/problems/group-anagrams/) | 🟡 Medium | [`Code`](./solutions/0049-group-anagrams/) | `-` |
 | 0054 | [Spiral Matrix](https://leetcode.com/problems/spiral-matrix/) | 🟡 Medium | [`C++`](./solutions/0054-spiral-matrix/0054-spiral-matrix.cpp) | `-` |
 | 0055 | [Jump Game](https://leetcode.com/problems/jump-game/) | 🟡 Medium | [`C++`](./solutions/0055-jump-game/0055-jump-game.cpp) | `-` |
-| 0056 | [Merge Intervals](https://leetcode.com/problems/merge-intervals/) | 🟡 Medium | [`Code`](./solutions/0056-merge-intervals/) | `-` |
+| 0056 | [Merge Intervals](https://leetcode.com/problems/merge-intervals/) | 🟡 Medium | [`Python`](./solutions/0056-merge-intervals/0056-merge-intervals.py) | [`🧠 ANALYSIS.md`](./solutions/0056-merge-intervals/ANALYSIS.md) |
 | 0057 | [Insert Interval](https://leetcode.com/problems/insert-interval/) | 🟡 Medium | [`Code`](./solutions/0057-insert-interval/) | `-` |
 | 0061 | [Rotate List](https://leetcode.com/problems/rotate-list/) | 🟡 Medium | [`C++`](./solutions/0061-rotate-list/0061-rotate-list.cpp) | `-` |
 | 0062 | [Unique Paths](https://leetcode.com/problems/unique-paths/) | 🟡 Medium | [`C++`](./solutions/0062-unique-paths/0062-unique-paths.cpp) | `-` |
@@ -195,6 +196,7 @@ flowchart LR
 | 0206 | [Reverse Linked List](https://leetcode.com/problems/reverse-linked-list/) | 🟢 Easy | [`Python`](./solutions/0206-reverse-linked-list/0206-reverse-linked-list.py) | [`🧠 ANALYSIS.md`](./solutions/0206-reverse-linked-list/ANALYSIS.md) |
 | 0207 | [Course Schedule](https://leetcode.com/problems/course-schedule/) | 🟡 Medium | [`C++`](./solutions/0207-course-schedule/0207-course-schedule.cpp) | `-` |
 | 0208 | [Implement Trie (Prefix Tree)](https://leetcode.com/problems/implement-trie-prefix-tree/) | 🟡 Medium | [`Python`](./solutions/0208-implement-trie-prefix-tree/0208-implement-trie-prefix-tree.py) | [`🧠 ANALYSIS.md`](./solutions/0208-implement-trie-prefix-tree/ANALYSIS.md) |
+| 0209 | [Minimum Size Subarray Sum](https://leetcode.com/problems/minimum-size-subarray-sum/) | 🟡 Medium | [`Python`](./solutions/0209-minimum-size-subarray-sum/0209-minimum-size-subarray-sum.py) | [`🧠 ANALYSIS.md`](./solutions/0209-minimum-size-subarray-sum/ANALYSIS.md) |
 | 0211 | [Design Add and Search Words Data Structure](https://leetcode.com/problems/design-add-and-search-words-data-structure/) | 🟡 Medium | [`Python`](./solutions/0211-design-add-and-search-words-data-structure/0211-design-add-and-search-words-data-structure.py) | [`🧠 ANALYSIS.md`](./solutions/0211-design-add-and-search-words-data-structure/ANALYSIS.md) |
 | 0214 | [Shortest Palindrome](https://leetcode.com/problems/shortest-palindrome/) | 🔴 Hard | [`C++`](./solutions/0214-shortest-palindrome/0214-shortest-palindrome.cpp) | `-` |
 | 0215 | [Kth Largest Element in an Array](https://leetcode.com/problems/kth-largest-element-in-an-array/) | 🟡 Medium | [`C++`](./solutions/0215-kth-largest-element-in-an-array/0215-kth-largest-element-in-an-array.cpp) | `-` |
@@ -234,6 +236,7 @@ flowchart LR
 | 0343 | [Integer Break](https://leetcode.com/problems/integer-break/) | 🟡 Medium | [`Code`](./solutions/0343-integer-break/) | `-` |
 | 0344 | [Reverse String](https://leetcode.com/problems/reverse-string/) | 🟢 Easy | [`C++`](./solutions/0344-reverse-string/0344-reverse-string.cpp) | `-` |
 | 0345 | [Reverse Vowels of a String](https://leetcode.com/problems/reverse-vowels-of-a-string/) | 🟢 Easy | [`C++`](./solutions/0345-reverse-vowels-of-a-string/0345-reverse-vowels-of-a-string.cpp) | `-` |
+| 0347 | [Top K Frequent Elements](https://leetcode.com/problems/top-k-frequent-elements/) | 🟡 Medium | [`Python`](./solutions/0347-top-k-frequent-elements/0347-top-k-frequent-elements.py) | [`🧠 ANALYSIS.md`](./solutions/0347-top-k-frequent-elements/ANALYSIS.md) |
 | 0349 | [Intersection Of Two Arrays](https://leetcode.com/problems/intersection-of-two-arrays/) | 🟡 Medium | [`C++`](./solutions/0349-intersection-of-two-arrays/0349-intersection-of-two-arrays.cpp) | `-` |
 | 0350 | [Intersection of Two Arrays II](https://leetcode.com/problems/intersection-of-two-arrays-ii/) | 🟢 Easy | [`C++`](./solutions/0350-intersection-of-two-arrays-ii/0350-intersection-of-two-arrays-ii.cpp) | `-` |
 | 0368 | [Largest Divisible Subset](https://leetcode.com/problems/largest-divisible-subset/) | 🟡 Medium | [`Code`](./solutions/0368-largest-divisible-subset/) | `-` |
@@ -249,6 +252,7 @@ flowchart LR
 | 0407 | [Trapping Rain Water II](https://leetcode.com/problems/trapping-rain-water-ii/) | 🔴 Hard | [`C++`](./solutions/0407-trapping-rain-water-ii/0407-trapping-rain-water-ii.cpp) | `-` |
 | 0409 | [Longest Palindrome](https://leetcode.com/problems/longest-palindrome/) | 🟢 Easy | [`C++`](./solutions/0409-longest-palindrome/0409-longest-palindrome.cpp) | `-` |
 | 0429 | [N-ary Tree Level Order Traversal](https://leetcode.com/problems/n-ary-tree-level-order-traversal/) | 🟡 Medium | [`C++`](./solutions/0429-n-ary-tree-level-order-traversal/0429-n-ary-tree-level-order-traversal.cpp) | `-` |
+| 0435 | [Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) | 🟡 Medium | [`Python`](./solutions/0435-non-overlapping-intervals/0435-non-overlapping-intervals.py) | [`🧠 ANALYSIS.md`](./solutions/0435-non-overlapping-intervals/ANALYSIS.md) |
 | 0438 | [Find All Anagrams in a String](https://leetcode.com/problems/find-all-anagrams-in-a-string/) | 🟡 Medium | [`Python`](./solutions/0438-find-all-anagrams-in-a-string/0438-find-all-anagrams-in-a-string.py) | [`🧠 ANALYSIS.md`](./solutions/0438-find-all-anagrams-in-a-string/ANALYSIS.md) |
 | 0440 | [K-th Smallest in Lexicographical Order](https://leetcode.com/problems/k-th-smallest-in-lexicographical-order/) | 🔴 Hard | [`C++`](./solutions/0440-k-th-smallest-in-lexicographical-order/0440-k-th-smallest-in-lexicographical-order.cpp) | `-` |
 | 0442 | [Find All Duplicates in an Array](https://leetcode.com/problems/find-all-duplicates-in-an-array/) | 🟡 Medium | [`C++`](./solutions/0442-find-all-duplicates-in-an-array/0442-find-all-duplicates-in-an-array.cpp) | `-` |
@@ -289,7 +293,7 @@ flowchart LR
 | 0599 | [Minimum Index Sum of Two Lists](https://leetcode.com/problems/minimum-index-sum-of-two-lists/) | 🟢 Easy | [`Code`](./solutions/0599-minimum-index-sum-of-two-lists/) | `-` |
 | 0606 | [Construct String from Binary Tree](https://leetcode.com/problems/construct-string-from-binary-tree/) | 🟢 Easy | [`C++`](./solutions/0606-construct-string-from-binary-tree/0606-construct-string-from-binary-tree.cpp) | `-` |
 | 0609 | [Find Duplicate File in System](https://leetcode.com/problems/find-duplicate-file-in-system/) | 🟡 Medium | [`Code`](./solutions/0609-find-duplicate-file-in-system/) | `-` |
-| 0621 | [Task Scheduler](https://leetcode.com/problems/task-scheduler/) | 🟡 Medium | [`C++`](./solutions/0621-task-scheduler/0621-task-scheduler.cpp) | `-` |
+| 0621 | [Task Scheduler](https://leetcode.com/problems/task-scheduler/) | 🟡 Medium | [`C++`](./solutions/0621-task-scheduler/0621-task-scheduler.cpp) [`Python`](./solutions/0621-task-scheduler/0621-task-scheduler.py) | [`🧠 ANALYSIS.md`](./solutions/0621-task-scheduler/ANALYSIS.md) |
 | 0622 | [Design Circular Queue](https://leetcode.com/problems/design-circular-queue/) | 🟡 Medium | [`C++`](./solutions/0622-design-circular-queue/0622-design-circular-queue.cpp) | `-` |
 | 0623 | [Add One Row to Tree](https://leetcode.com/problems/add-one-row-to-tree/) | 🟡 Medium | [`C++`](./solutions/0623-add-one-row-to-tree/0623-add-one-row-to-tree.cpp) | `-` |
 | 0624 | [Maximum Distance in Arrays](https://leetcode.com/problems/maximum-distance-in-arrays/) | 🟡 Medium | [`C++`](./solutions/0624-maximum-distance-in-arrays/0624-maximum-distance-in-arrays.cpp) | `-` |
@@ -340,6 +344,7 @@ flowchart LR
 | 0867 | [Transpose Matrix](https://leetcode.com/problems/transpose-matrix/) | 🟢 Easy | [`Code`](./solutions/0867-transpose-matrix/) | `-` |
 | 0872 | [Leaf Similar Trees](https://leetcode.com/problems/leaf-similar-trees/) | 🟡 Medium | [`Code`](./solutions/0872-leaf-similar-trees/) | `-` |
 | 0874 | [Walking Robot Simulation](https://leetcode.com/problems/walking-robot-simulation/) | 🟡 Medium | [`C++`](./solutions/0874-walking-robot-simulation/0874-walking-robot-simulation.cpp) | `-` |
+| 0875 | [Koko Eating Bananas](https://leetcode.com/problems/koko-eating-bananas/) | 🟡 Medium | [`Python`](./solutions/0875-koko-eating-bananas/0875-koko-eating-bananas.py) | [`🧠 ANALYSIS.md`](./solutions/0875-koko-eating-bananas/ANALYSIS.md) |
 | 0876 | [Hand of Straights](https://leetcode.com/problems/hand-of-straights/) | 🟡 Medium | [`C++`](./solutions/0876-hand-of-straights/0876-hand-of-straights.cpp) | `-` |
 | 0876 | [Middle of the Linked List](https://leetcode.com/problems/middle-of-the-linked-list/) | 🟢 Easy | [`C++`](./solutions/0876-middle-of-the-linked-list/0876-middle-of-the-linked-list.cpp) [`Python`](./solutions/0876-middle-of-the-linked-list/0876-middle-of-the-linked-list.py) | [`🧠 ANALYSIS.md`](./solutions/0876-middle-of-the-linked-list/ANALYSIS.md) |
 | 0881 | [Boats to Save People](https://leetcode.com/problems/boats-to-save-people/) | 🟡 Medium | [`JavaScript`](./solutions/0881-boats-to-save-people/0881-boats-to-save-people.js) | `-` |
@@ -377,6 +382,7 @@ flowchart LR
 | 1030 | [Matrix Cells in Distance Order](https://leetcode.com/problems/matrix-cells-in-distance-order/) | 🟢 Easy | [`C++`](./solutions/1030-matrix-cells-in-distance-order/1030-matrix-cells-in-distance-order.cpp) | `-` |
 | 1038 | [Binary Search Tree to Greater Sum Tree](https://leetcode.com/problems/binary-search-tree-to-greater-sum-tree/) | 🟡 Medium | [`C++`](./solutions/1038-binary-search-tree-to-greater-sum-tree/1038-binary-search-tree-to-greater-sum-tree.cpp) | `-` |
 | 1043 | [Partition Array for Maximum Sum](https://leetcode.com/problems/partition-array-for-maximum-sum/) | 🟡 Medium | [`C++`](./solutions/1043-partition-array-for-maximum-sum/1043-partition-array-for-maximum-sum.cpp) | `-` |
+| 1046 | [Last Stone Weight](https://leetcode.com/problems/last-stone-weight/) | 🟢 Easy | [`Python`](./solutions/1046-last-stone-weight/1046-last-stone-weight.py) | [`🧠 ANALYSIS.md`](./solutions/1046-last-stone-weight/ANALYSIS.md) |
 | 1051 | [Height Checker](https://leetcode.com/problems/height-checker/) | 🟢 Easy | [`C++`](./solutions/1051-height-checker/1051-height-checker.cpp) | `-` |
 | 1052 | [Grumpy Bookstore Owner](https://leetcode.com/problems/grumpy-bookstore-owner/) | 🟡 Medium | [`C++`](./solutions/1052-grumpy-bookstore-owner/1052-grumpy-bookstore-owner.cpp) | `-` |
 | 1071 | [Greatest Common Divisor Of Strings](https://leetcode.com/problems/greatest-common-divisor-of-strings/) | 🟡 Medium | [`Code`](./solutions/1071-greatest-common-divisor-of-strings/) | `-` |
@@ -677,7 +683,10 @@ flowchart LR
 | 3264 | [Final Array State After K Multiplication Operations I](https://leetcode.com/problems/final-array-state-after-k-multiplication-operations-i/) | 🟢 Easy | [`C++`](./solutions/3264-final-array-state-after-k-multiplication-operations-i/3264-final-array-state-after-k-multiplication-operations-i.cpp) | `-` |
 | 3270 | [Find the Key of the Numbers](https://leetcode.com/problems/find-the-key-of-the-numbers/) | 🟢 Easy | [`C++`](./solutions/3270-find-the-key-of-the-numbers/3270-find-the-key-of-the-numbers.cpp) | `-` |
 | 3427 | [Special Array II](https://leetcode.com/problems/special-array-ii/) | 🟡 Medium | [`C++`](./solutions/3427-special-array-ii/3427-special-array-ii.cpp) | `-` |
+| 3842 | [Toggle Light Bulbs](https://leetcode.com/problems/toggle-light-bulbs/) | 🟢 Easy | [`Python`](./solutions/3842-toggle-light-bulbs/3842-toggle-light-bulbs.py) | [`🧠 ANALYSIS.md`](./solutions/3842-toggle-light-bulbs/ANALYSIS.md) |
+| 3894 | [Traffic Signal Color](https://leetcode.com/problems/traffic-signal-color/) | 🟢 Easy | [`Python`](./solutions/3894-traffic-signal-color/3894-traffic-signal-color.py) | [`🧠 ANALYSIS.md`](./solutions/3894-traffic-signal-color/ANALYSIS.md) |
 | 3904 | [Smallest Stable Index II](https://leetcode.com/problems/smallest-stable-index-ii/) | 🟡 Medium | [`Python`](./solutions/3904-smallest-stable-index-ii/3904-smallest-stable-index-ii.py) | [`🧠 ANALYSIS.md`](./solutions/3904-smallest-stable-index-ii/ANALYSIS.md) |
+| 3964 | [Minimum Lights to Illuminate a Road](https://leetcode.com/problems/minimum-lights-to-illuminate-a-road/) | 🟡 Medium | [`Python`](./solutions/3964-minimum-lights-to-illuminate-a-road/3964-minimum-lights-to-illuminate-a-road.py) | [`🧠 ANALYSIS.md`](./solutions/3964-minimum-lights-to-illuminate-a-road/ANALYSIS.md) |
 
 ---
 <div align="center">
