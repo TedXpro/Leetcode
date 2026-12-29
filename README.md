@@ -4,9 +4,9 @@
   <p><b>Automated Ingestion, Asymptotic Complexity Review, and Real-Time Statistical Index</b></p>
 
   <p>
-    <img src="https://img.shields.io/badge/Solved-612_Problems-orange?style=for-the-badge&logo=leetcode&logoColor=white" alt="Total Solved" />
+    <img src="https://img.shields.io/badge/Solved-615_Problems-orange?style=for-the-badge&logo=leetcode&logoColor=white" alt="Total Solved" />
     <img src="https://img.shields.io/badge/Easy-162-00b8a3?style=for-the-badge" alt="Easy" />
-    <img src="https://img.shields.io/badge/Medium-386-ffc01e?style=for-the-badge" alt="Medium" />
+    <img src="https://img.shields.io/badge/Medium-389-ffc01e?style=for-the-badge" alt="Medium" />
     <img src="https://img.shields.io/badge/Hard-64-ff375f?style=for-the-badge" alt="Hard" />
     <img src="https://img.shields.io/badge/Gemini_AI-Powered_Analysis-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini AI" />
   </p>
@@ -25,17 +25,17 @@ This repository maintains a comprehensive catalog of solved LeetCode challenges.
 
 | Difficulty | Solved | Percentage | Visual Ratio |
 | :--- | :---: | :---: | :--- |
-| 🟢 **Easy** | **162** | 26.5% | `███████░░░░░░░░░░░░░░░░░░` |
-| 🟡 **Medium** | **386** | 63.1% | `████████████████░░░░░░░░░` |
-| 🔴 **Hard** | **64** | 10.5% | `███░░░░░░░░░░░░░░░░░░░░░░` |
-| 🏆 **Total** | **612** | **100%** | **612 Accepted Solutions** |
+| 🟢 **Easy** | **162** | 26.3% | `███████░░░░░░░░░░░░░░░░░░` |
+| 🟡 **Medium** | **389** | 63.3% | `████████████████░░░░░░░░░` |
+| 🔴 **Hard** | **64** | 10.4% | `███░░░░░░░░░░░░░░░░░░░░░░` |
+| 🏆 **Total** | **615** | **100%** | **615 Accepted Solutions** |
 
 ### 💻 Languages Distribution
 
 | Language | Solutions Count | Share | Progress Bar |
 | :--- | :---: | :---: | :--- |
-| **C++** | 511 | 91.1% | `██████████████████░░` |
-| **Python** | 44 | 7.8% | `██░░░░░░░░░░░░░░░░░░` |
+| **C++** | 511 | 90.4% | `██████████████████░░` |
+| **Python** | 48 | 8.5% | `██░░░░░░░░░░░░░░░░░░` |
 | **Java** | 3 | 0.5% | `░░░░░░░░░░░░░░░░░░░░` |
 | **JavaScript** | 3 | 0.5% | `░░░░░░░░░░░░░░░░░░░░` |
 
@@ -74,7 +74,7 @@ flowchart LR
 
 ## 📚 Solutions Catalog
 
-> Total Indexed Problems: **612** | Problems with AI Invariant Analysis: **43**
+> Total Indexed Problems: **615** | Problems with AI Invariant Analysis: **47**
 
 | # | Problem Title | Difficulty | Solutions | AI Complexity Analysis |
 | :---: | :--- | :---: | :---: | :---: |
@@ -190,7 +190,7 @@ flowchart LR
 | 0191 | [Number of 1 Bits](https://leetcode.com/problems/number-of-1-bits/) | 🟢 Easy | [`C++`](./solutions/0191-number-of-1-bits/0191-number-of-1-bits.cpp) | `-` |
 | 0198 | [House Robber](https://leetcode.com/problems/house-robber/) | 🟡 Medium | [`Code`](./solutions/0198-house-robber/) | `-` |
 | 0199 | [Binary Tree Right Side View](https://leetcode.com/problems/binary-tree-right-side-view/) | 🟡 Medium | [`C++`](./solutions/0199-binary-tree-right-side-view/0199-binary-tree-right-side-view.cpp) | `-` |
-| 0200 | [Number of Islands](https://leetcode.com/problems/number-of-islands/) | 🟡 Medium | [`C++`](./solutions/0200-number-of-islands/0200-number-of-islands.cpp) | `-` |
+| 0200 | [Number of Islands](https://leetcode.com/problems/number-of-islands/) | 🟡 Medium | [`C++`](./solutions/0200-number-of-islands/0200-number-of-islands.cpp) [`Python`](./solutions/0200-number-of-islands/0200-number-of-islands.py) | [`🧠 ANALYSIS.md`](./solutions/0200-number-of-islands/ANALYSIS.md) |
 | 0201 | [Bitwise AND of Numbers Range](https://leetcode.com/problems/bitwise-and-of-numbers-range/) | 🟡 Medium | [`C++`](./solutions/0201-bitwise-and-of-numbers-range/0201-bitwise-and-of-numbers-range.cpp) | `-` |
 | 0203 | [Remove Linked List Elements](https://leetcode.com/problems/remove-linked-list-elements/) | 🟢 Easy | [`C++`](./solutions/0203-remove-linked-list-elements/0203-remove-linked-list-elements.cpp) | `-` |
 | 0205 | [Isomorphic Strings](https://leetcode.com/problems/isomorphic-strings/) | 🟢 Easy | [`C++`](./solutions/0205-isomorphic-strings/0205-isomorphic-strings.cpp) | `-` |
@@ -285,6 +285,7 @@ flowchart LR
 | 0543 | [Diameter Of Binary Tree](https://leetcode.com/problems/diameter-of-binary-tree/) | 🟡 Medium | [`Code`](./solutions/0543-diameter-of-binary-tree/) | `-` |
 | 0552 | [Student Attendance Record II](https://leetcode.com/problems/student-attendance-record-ii/) | 🔴 Hard | [`C++`](./solutions/0552-student-attendance-record-ii/0552-student-attendance-record-ii.cpp) | `-` |
 | 0557 | [Reverse Words in a String III](https://leetcode.com/problems/reverse-words-in-a-string-iii/) | 🟢 Easy | [`C++`](./solutions/0557-reverse-words-in-a-string-iii/0557-reverse-words-in-a-string-iii.cpp) | `-` |
+| 0560 | [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) | 🟡 Medium | [`Python`](./solutions/0560-subarray-sum-equals-k/0560-subarray-sum-equals-k.py) | [`🧠 ANALYSIS.md`](./solutions/0560-subarray-sum-equals-k/ANALYSIS.md) |
 | 0564 | [Find the Closest Palindrome](https://leetcode.com/problems/find-the-closest-palindrome/) | 🔴 Hard | [`C++`](./solutions/0564-find-the-closest-palindrome/0564-find-the-closest-palindrome.cpp) | `-` |
 | 0566 | [Reshape the Matrix](https://leetcode.com/problems/reshape-the-matrix/) | 🟢 Easy | [`C++`](./solutions/0566-reshape-the-matrix/0566-reshape-the-matrix.cpp) | `-` |
 | 0567 | [Permutation in String](https://leetcode.com/problems/permutation-in-string/) | 🟡 Medium | [`Java`](./solutions/0567-permutation-in-string/0567-permutation-in-string.java) | `-` |
@@ -375,6 +376,7 @@ flowchart LR
 | 0984 | [Most Stones Removed with Same Row or Column](https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/) | 🟡 Medium | [`C++`](./solutions/0984-most-stones-removed-with-same-row-or-column/0984-most-stones-removed-with-same-row-or-column.cpp) | `-` |
 | 0985 | [Sum of Even Numbers After Queries](https://leetcode.com/problems/sum-of-even-numbers-after-queries/) | 🟡 Medium | [`C++`](./solutions/0985-sum-of-even-numbers-after-queries/0985-sum-of-even-numbers-after-queries.cpp) | `-` |
 | 0988 | [Smallest String Starting From Leaf](https://leetcode.com/problems/smallest-string-starting-from-leaf/) | 🟡 Medium | [`C++`](./solutions/0988-smallest-string-starting-from-leaf/0988-smallest-string-starting-from-leaf.cpp) | `-` |
+| 0994 | [Rotting Oranges](https://leetcode.com/problems/rotting-oranges/) | 🟡 Medium | [`Python`](./solutions/0994-rotting-oranges/0994-rotting-oranges.py) | [`🧠 ANALYSIS.md`](./solutions/0994-rotting-oranges/ANALYSIS.md) |
 | 0995 | [Minimum Number of K Consecutive Bit Flips](https://leetcode.com/problems/minimum-number-of-k-consecutive-bit-flips/) | 🔴 Hard | [`C++`](./solutions/0995-minimum-number-of-k-consecutive-bit-flips/0995-minimum-number-of-k-consecutive-bit-flips.cpp) | `-` |
 | 0997 | [Find the Town Judge](https://leetcode.com/problems/find-the-town-judge/) | 🟢 Easy | [`C++`](./solutions/0997-find-the-town-judge/0997-find-the-town-judge.cpp) | `-` |
 | 1002 | [Find Common Characters](https://leetcode.com/problems/find-common-characters/) | 🟢 Easy | [`C++`](./solutions/1002-find-common-characters/1002-find-common-characters.cpp) | `-` |
@@ -434,6 +436,7 @@ flowchart LR
 | 1408 | [String Matching in an Array](https://leetcode.com/problems/string-matching-in-an-array/) | 🟢 Easy | [`C++`](./solutions/1408-string-matching-in-an-array/1408-string-matching-in-an-array.cpp) | `-` |
 | 1422 | [Divide Array in Sets of K Consecutive Numbers](https://leetcode.com/problems/divide-array-in-sets-of-k-consecutive-numbers/) | 🟡 Medium | [`C++`](./solutions/1422-divide-array-in-sets-of-k-consecutive-numbers/1422-divide-array-in-sets-of-k-consecutive-numbers.cpp) | `-` |
 | 1422 | [Maximum Score After Splitting a String](https://leetcode.com/problems/maximum-score-after-splitting-a-string/) | 🟢 Easy | [`C++`](./solutions/1422-maximum-score-after-splitting-a-string/1422-maximum-score-after-splitting-a-string.cpp) [`Python`](./solutions/1422-maximum-score-after-splitting-a-string/1422-maximum-score-after-splitting-a-string.py) | `-` |
+| 1423 | [Maximum Points You Can Obtain from Cards](https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/) | 🟡 Medium | [`Python`](./solutions/1423-maximum-points-you-can-obtain-from-cards/1423-maximum-points-you-can-obtain-from-cards.py) | [`🧠 ANALYSIS.md`](./solutions/1423-maximum-points-you-can-obtain-from-cards/ANALYSIS.md) |
 | 1424 | [Diagonal Traverse II](https://leetcode.com/problems/diagonal-traverse-ii/) | 🟡 Medium | [`Code`](./solutions/1424-diagonal-traverse-ii/) | `-` |
 | 1431 | [Kids With The Greatest Number Of Candies](https://leetcode.com/problems/kids-with-the-greatest-number-of-candies/) | 🟡 Medium | [`Code`](./solutions/1431-kids-with-the-greatest-number-of-candies/) | `-` |
 | 1436 | [Destination City](https://leetcode.com/problems/destination-city/) | 🟢 Easy | [`Code`](./solutions/1436-destination-city/) | `-` |

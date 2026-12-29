@@ -1,26 +1,12 @@
 class Solution:
-    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:
+    def dailyTemperatures(self, temperatures: list[int]) -> list[int]:
         stack = []
-        answer = [0] * len(temperatures)
-        for i in range(len(temperatures)):
-            while stack and temperatures[i] > temperatures[stack[-1]]:
-                answer[stack[-1]] = i - stack[-1]
-                stack.pop()
-            stack.append(i)
+        size = len(temperatures)
+        answer = [0] * size
+        for i in range(size):
+            while stack and temperatures[i] > stack[-1][0]:
+                _, index = stack.pop()
+                answer[index] = i - index
+            stack.append((temperatures[i], i))
         
         return answer
-
-# Backward Iteration
-# class Solution:
-#     def dailyTemperatures(self, temperatures: List[int]) -> List[int]:
-#         stack = []
-#         answer = [0] * len(temperatures)
-#         for i in range(len(temperatures) - 1, -1, -1):
-#             while stack and temperatures[i] >= temperatures[stack[-1]]:
-#                 stack.pop()
-#             if stack:
-#                 answer[i] = stack[-1] - i
-
-#             stack.append(i)
-
-#         return answer

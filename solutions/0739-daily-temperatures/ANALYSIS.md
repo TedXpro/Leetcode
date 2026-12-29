@@ -3,23 +3,20 @@
 
 ## Python3 Analysis
 
-> *Reviewed with `gemini-3.5-flash-lite`*
+> *Reviewed with `gemini-3.1-flash-lite`*
 
-- **Time Complexity**: $\mathcal{O}(N)$ where $N$ is the number of elements in `temperatures`. 
-  - *Breakdown*: The outer loop iterates through each index from $0$ to $N-1$ exactly once. The inner `while` loop pops elements from the stack. Although there is a nested loop, each index is pushed onto the stack at most once and popped from the stack at most once. Therefore, the total number of stack operations across the entire execution is bounded by $2N$, yielding linear time complexity.
+- **Time Complexity**: O(n). Although there is a nested `while` loop, each index is pushed onto the stack exactly once and popped at most once. Therefore, the total number of operations is proportional to 2n, simplifying to O(n).
 
-- **Space Complexity**: $\mathcal{O}(N)$ auxiliary memory (plus $\mathcal{O}(N)$ for the return array).
-  - *Breakdown*: The `answer` array takes $\mathcal{O}(N)$ space. The monotonic stack stores indices of the `temperatures` array. In the worst-case scenario (e.g., strictly decreasing temperatures), the stack will store all $N$ indices, resulting in $\mathcal{O}(N)$ space complexity.
+- **Space Complexity**: O(n). The auxiliary space is O(n) for the stack in the worst case (e.g., a strictly decreasing temperature list). The `answer` array is the required output space and is not typically counted as auxiliary space.
 
-- **Algorithmic Invariant**: **Monotonic Stack**.
-  - *Core Technique*: The stack maintains a strictly decreasing sequence of indices based on their corresponding temperatures. When a warmer temperature is encountered at the current index `i`, it resolves the "next greater element" for all previous indices stored in the stack that have smaller temperatures.
+- **Algorithmic Invariant**: Monotonic Stack. The stack maintains a sequence of temperatures in non-increasing order. When a temperature higher than the stack top is encountered, the invariant is restored by popping elements, effectively finding the "next greater element" for those indices.
 
-- **Edge Cases Handled**:
-  - *Strictly Decreasing Temperatures* (e.g., `[3, 2, 1]`): No elements trigger the `while` loop; indices simply accumulate in the stack, and the function correctly returns `[0, 0, 0]`.
-  - *Strictly Increasing Temperatures* (e.g., `[1, 2, 3]`): Each new element immediately pops the previous element, resolving distances as `1`, and correctly returns `[1, 1, 0]`.
-  - *Single Element* (e.g., `[70]`): Loops once, stack operations are skipped, and the function correctly returns `[0]`.
-  - *Plateaus / Equal Temperatures* (e.g., `[73, 73, 73]`): Handled naturally since the condition `temperatures[i] > temperatures[stack[-1]]` is false for equal values, preventing premature popping and leaving them in the stack until a higher temperature appears (or returning `0` if none exists).
+- **Edge Cases Handled**: 
+    - Empty input: Handled by `range(0)`, returning an empty list.
+    - Single element: Loop runs once, stack remains, `answer` stays `[0]`.
+    - Strictly decreasing temperatures: No pops occur, `answer` remains all zeros.
+    - Strictly increasing temperatures: Every element is popped immediately, correctly calculating a distance of 1 for all.
 
-- **Optimization / Alternatives**:
-  - *Backward Iteration Approach*: As shown in the commented-out code, you can iterate from right to left using a monotonic decreasing stack to skip checking useless lower temperatures, though asymptotically the time and space complexities remain $\mathcal{O}(N)$.
-  - *Space Optimization*: If modifying the input array is permitted (which is rarely the case in LeetCode interviews), the `answer` array could theoretically be avoided, though virtually impossible to achieve $\mathcal{O}(1)$ auxiliary space while tracking future warmer days without losing original data or violating read-only constraints. In Python, localized variable caching (`len()`, stack lookups) can offer marginal micro-optimizations, but the current solution is already optimal.
+- **Optimization / Alternatives**: 
+    - **Micro-optimization**: Instead of storing tuples `(temperature, index)`, you can store only the `index` in the stack and access `temperatures[stack[-1]]` to save memory.
+    - **Alternative**: A backward pass approach can solve this in O(n) time and O(1) auxiliary space (excluding the output array) by using the already computed `answer` values to "jump" to the next potential warmer day, avoiding the need for a stack.
